@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A focused dashboard for planning volunteer commitments and reviewing community impact."
+    />
+    <title>Volunteer Vista</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to dashboard</a>
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Community service planner</p>
+        <h1>Volunteer Vista</h1>
+        <p class="hero-copy">
+          Keep upcoming commitments, service hours, and community partners in one calm view.
+        </p>
+      </div>
+      <div class="hero-badge" aria-label="Current planning period">
+        <span>Planning window</span>
+        <strong>December 2026</strong>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="summary-grid" aria-label="Volunteer summary">
+        <article class="summary-card summary-card--accent">
+          <span>Completed hours</span>
+          <strong id="completedHours">0</strong>
+          <small>Across logged opportunities</small>
+        </article>
+        <article class="summary-card">
+          <span>Upcoming commitments</span>
+          <strong id="upcomingCount">0</strong>
+          <small>Confirmed or still planned</small>
+        </article>
+        <article class="summary-card">
+          <span>Community partners</span>
+          <strong id="partnerCount">0</strong>
+          <small>Organizations in this plan</small>
+        </article>
+      </section>
+
+      <section class="panel" aria-labelledby="opportunities-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Your schedule</p>
+            <h2 id="opportunities-title">Volunteer opportunities</h2>
+          </div>
+          <p id="opportunityCount" class="count-note" aria-live="polite"></p>
+        </div>
+
+        <div class="table-shell">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Opportunity</th>
+                <th scope="col">Cause</th>
+                <th scope="col">Date</th>
+                <th scope="col">Commitment</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="opportunityRows"></tbody>
+          </table>
+        </div>
+        <noscript>
+          <p class="noscript-note">Enable JavaScript to view the volunteer schedule.</p>
+        </noscript>
+      </section>
+    </main>
+
+    <footer>
+      <p>Local sample data · No account required</p>
+    </footer>
+  </body>
+</html>

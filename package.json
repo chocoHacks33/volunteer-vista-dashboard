@@ -1,0 +1,9 @@
+{
+  "name": "volunteer-vista-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A dependency-free dashboard for planning volunteer commitments and service hours.",
+  "scripts": {
+    "check": "node --check app.js && node --test"
+  }
+}
