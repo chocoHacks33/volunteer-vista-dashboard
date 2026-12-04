@@ -78,6 +78,20 @@ function formatDate(dateValue) {
   }).format(new Date(`${dateValue}T00:00:00Z`));
 }
 
+function getUpcomingCommitments(items, todayValue, windowDays = 14) {
+  const start = Date.parse(`${todayValue}T00:00:00Z`);
+  const dayMilliseconds = 24 * 60 * 60 * 1000;
+
+  return items
+    .filter((item) => item.status !== "Completed")
+    .map((item) => ({
+      ...item,
+      daysAway: Math.round((Date.parse(`${item.date}T00:00:00Z`) - start) / dayMilliseconds),
+    }))
+    .filter((item) => item.daysAway >= 0 && item.daysAway < windowDays)
+    .sort((left, right) => left.daysAway - right.daysAway || left.title.localeCompare(right.title));
+}
+
 function buildCell(text, className) {
   const cell = document.createElement("td");
   if (className) cell.className = className;
@@ -128,9 +142,41 @@ function renderOpportunities(items) {
     `${items.length} ${items.length === 1 ? "opportunity" : "opportunities"}`;
 }
 
+function renderDeadlinePlanner(items, todayValue) {
+  const list = document.querySelector("#deadlineList");
+  const upcoming = getUpcomingCommitments(items, todayValue);
+  list.replaceChildren();
+
+  if (upcoming.length === 0) {
+    const empty = document.createElement("li");
+    empty.className = "deadline-empty";
+    empty.textContent = "No commitments fall in this two-week window.";
+    list.append(empty);
+    return;
+  }
+
+  upcoming.forEach((item) => {
+    const entry = document.createElement("li");
+    const timing = document.createElement("span");
+    const name = document.createElement("span");
+    const hours = document.createElement("span");
+
+    entry.className = "deadline-item";
+    timing.className = "deadline-days";
+    timing.textContent = item.daysAway === 0 ? "Today" : `In ${item.daysAway} days`;
+    name.className = "deadline-name";
+    name.textContent = item.title;
+    hours.className = "deadline-hours";
+    hours.textContent = `${item.hours}h · ${formatDate(item.date)}`;
+    entry.append(timing, name, hours);
+    list.append(entry);
+  });
+}
+
 function initializeDashboard() {
   renderSummary(opportunities);
   renderOpportunities(opportunities);
+  renderDeadlinePlanner(opportunities, new Date().toISOString().slice(0, 10));
 }
 
 if (typeof document !== "undefined") {
@@ -138,5 +184,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { opportunities, calculateSummary, formatDate };
+  module.exports = { opportunities, calculateSummary, formatDate, getUpcomingCommitments };
 }

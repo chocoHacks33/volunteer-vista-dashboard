@@ -164,6 +164,65 @@ h2 {
   color: var(--muted);
 }
 
+.deadline-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: 2rem;
+  align-items: start;
+  margin-bottom: 1rem;
+  padding: 1.5rem;
+  background: #edf7f1;
+  border: 1px solid #cbe4d5;
+  border-radius: 1rem;
+}
+
+.deadline-copy {
+  margin: 0.65rem 0 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.deadline-list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deadline-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.8rem;
+  align-items: center;
+  padding: 0.8rem 0.9rem;
+  background: white;
+  border: 1px solid #d8e7dc;
+  border-radius: 0.75rem;
+}
+
+.deadline-days {
+  min-width: 4.25rem;
+  color: var(--forest);
+  font-size: 0.77rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.deadline-name {
+  font-weight: 750;
+}
+
+.deadline-hours {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.deadline-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
 .panel {
   overflow: hidden;
 }
@@ -275,6 +334,16 @@ footer p {
 
   .summary-grid {
     grid-template-columns: 1fr;
+  }
+
+  .deadline-panel {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .deadline-item {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
   }
 
   .panel-heading {
