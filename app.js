@@ -78,6 +78,35 @@ function formatDate(dateValue) {
   }).format(new Date(`${dateValue}T00:00:00Z`));
 }
 
+function escapeCsvValue(value) {
+  let text = String(value ?? "");
+  if (/^[=+\-@]/.test(text)) text = `'${text}`;
+  return `"${text.replaceAll('"', '""')}"`;
+}
+
+function toVolunteerCsv(items) {
+  const headers = [
+    "Opportunity",
+    "Organization",
+    "Cause",
+    "Date",
+    "Commitment hours",
+    "Completed hours",
+    "Status",
+  ];
+  const rows = items.map((item) => [
+    item.title,
+    item.organization,
+    item.cause,
+    item.date,
+    item.hours,
+    item.completedHours,
+    item.status,
+  ]);
+
+  return [headers, ...rows].map((row) => row.map(escapeCsvValue).join(",")).join("\r\n");
+}
+
 function buildCell(text, className) {
   const cell = document.createElement("td");
   if (className) cell.className = className;
@@ -128,9 +157,24 @@ function renderOpportunities(items) {
     `${items.length} ${items.length === 1 ? "opportunity" : "opportunities"}`;
 }
 
+function downloadVolunteerCsv(items) {
+  const blob = new Blob([toVolunteerCsv(items)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "volunteer-vista-opportunities.csv";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 function initializeDashboard() {
   renderSummary(opportunities);
   renderOpportunities(opportunities);
+  document.querySelector("#exportCsv").addEventListener("click", () => {
+    downloadVolunteerCsv(opportunities);
+  });
 }
 
 if (typeof document !== "undefined") {
@@ -138,5 +182,11 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { opportunities, calculateSummary, formatDate };
+  module.exports = {
+    opportunities,
+    calculateSummary,
+    formatDate,
+    escapeCsvValue,
+    toVolunteerCsv,
+  };
 }
