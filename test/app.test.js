@@ -3,7 +3,12 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { opportunities, calculateSummary, formatDate } = require("../app.js");
+const {
+  opportunities,
+  calculateSummary,
+  formatDate,
+  getUpcomingCommitments,
+} = require("../app.js");
 
 test("starter data contains distinct reviewable volunteer commitments", () => {
   assert.ok(opportunities.length >= 6);
@@ -23,11 +28,34 @@ test("date formatting is stable across host time zones", () => {
   assert.equal(formatDate("2026-12-06"), "6 Dec 2026");
 });
 
+test("two-week planner includes active commitments in chronological order", () => {
+  const upcoming = getUpcomingCommitments(opportunities, "2026-12-04");
+  assert.deepEqual(
+    upcoming.map((item) => [item.id, item.daysAway]),
+    [
+      ["food-hub", 2],
+      ["park-care", 6],
+      ["reading-buddies", 9],
+      ["senior-tech", 13],
+    ],
+  );
+});
+
+test("planner excludes completed, past, and out-of-window work", () => {
+  const sample = [
+    { title: "Past", date: "2026-12-03", status: "Planned" },
+    { title: "Complete", date: "2026-12-05", status: "Completed" },
+    { title: "Boundary", date: "2026-12-18", status: "Confirmed" },
+  ];
+  assert.deepEqual(getUpcomingCommitments(sample, "2026-12-04"), []);
+});
+
 test("page exposes the dashboard regions and script hooks", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /<main id="main-content"/);
   assert.match(html, /aria-label="Volunteer summary"/);
   assert.match(html, /id="opportunityRows"/);
+  assert.match(html, /id="deadlineList"/);
   assert.match(html, /<script src="app\.js" defer><\/script>/);
 });
 
