@@ -69,6 +69,16 @@ function calculateSummary(items) {
   };
 }
 
+function getCauses(items) {
+  return [...new Set(items.map((item) => item.cause))].sort((left, right) =>
+    left.localeCompare(right),
+  );
+}
+
+function filterByCause(items, cause) {
+  return cause === "all" ? [...items] : items.filter((item) => item.cause === cause);
+}
+
 function formatDate(dateValue) {
   return new Intl.DateTimeFormat("en-SG", {
     day: "numeric",
@@ -128,9 +138,24 @@ function renderOpportunities(items) {
     `${items.length} ${items.length === 1 ? "opportunity" : "opportunities"}`;
 }
 
+function initializeCauseFilter(items) {
+  const filter = document.querySelector("#causeFilter");
+  getCauses(items).forEach((cause) => {
+    const option = document.createElement("option");
+    option.value = cause;
+    option.textContent = cause;
+    filter.append(option);
+  });
+
+  filter.addEventListener("change", () => {
+    renderOpportunities(filterByCause(items, filter.value));
+  });
+}
+
 function initializeDashboard() {
   renderSummary(opportunities);
   renderOpportunities(opportunities);
+  initializeCauseFilter(opportunities);
 }
 
 if (typeof document !== "undefined") {
@@ -138,5 +163,11 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { opportunities, calculateSummary, formatDate };
+  module.exports = {
+    opportunities,
+    calculateSummary,
+    formatDate,
+    getCauses,
+    filterByCause,
+  };
 }
