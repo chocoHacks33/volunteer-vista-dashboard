@@ -61,6 +61,8 @@ const opportunities = [
   },
 ];
 
+const hoursGoalStorageKey = "volunteer-vista-hours-goal";
+
 function calculateSummary(items) {
   return {
     completedHours: items.reduce((total, item) => total + item.completedHours, 0),
@@ -76,6 +78,41 @@ function formatDate(dateValue) {
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(`${dateValue}T00:00:00Z`));
+}
+
+function normalizeHoursGoal(value, fallback = 12) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 1 && parsed <= 1000
+    ? Math.round(parsed)
+    : fallback;
+}
+
+function readHoursGoal(storage) {
+  try {
+    return normalizeHoursGoal(storage.getItem(hoursGoalStorageKey));
+  } catch {
+    return 12;
+  }
+}
+
+function saveHoursGoal(storage, value) {
+  const goal = normalizeHoursGoal(value);
+  try {
+    storage.setItem(hoursGoalStorageKey, String(goal));
+  } catch {
+    // Keep the configured goal for this session when browser storage is unavailable.
+  }
+  return goal;
+}
+
+function calculateGoalProgress(completedHours, goal) {
+  const normalizedGoal = normalizeHoursGoal(goal);
+  return {
+    goal: normalizedGoal,
+    completedHours,
+    remainingHours: Math.max(0, normalizedGoal - completedHours),
+    percentage: Math.min(100, Math.round((completedHours / normalizedGoal) * 100)),
+  };
 }
 
 function buildCell(text, className) {
@@ -128,9 +165,35 @@ function renderOpportunities(items) {
     `${items.length} ${items.length === 1 ? "opportunity" : "opportunities"}`;
 }
 
+function renderHoursGoal(goal) {
+  const completedHours = calculateSummary(opportunities).completedHours;
+  const progress = calculateGoalProgress(completedHours, goal);
+  const meter = document.querySelector("#hoursGoalProgress");
+
+  document.querySelector("#hoursGoal").value = progress.goal;
+  meter.max = progress.goal;
+  meter.value = Math.min(progress.completedHours, progress.goal);
+  meter.textContent = `${progress.percentage}%`;
+  document.querySelector("#hoursGoalStatus").textContent = progress.remainingHours
+    ? `${progress.completedHours} of ${progress.goal} hours complete · ${progress.remainingHours} to go`
+    : `${progress.completedHours} hours complete · goal reached`;
+}
+
+function initializeHoursGoal() {
+  const form = document.querySelector("#hoursGoalForm");
+  const input = document.querySelector("#hoursGoal");
+  renderHoursGoal(readHoursGoal(window.localStorage));
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    renderHoursGoal(saveHoursGoal(window.localStorage, input.value));
+  });
+}
+
 function initializeDashboard() {
   renderSummary(opportunities);
   renderOpportunities(opportunities);
+  initializeHoursGoal();
 }
 
 if (typeof document !== "undefined") {
@@ -138,5 +201,13 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { opportunities, calculateSummary, formatDate };
+  module.exports = {
+    opportunities,
+    calculateSummary,
+    formatDate,
+    normalizeHoursGoal,
+    readHoursGoal,
+    saveHoursGoal,
+    calculateGoalProgress,
+  };
 }

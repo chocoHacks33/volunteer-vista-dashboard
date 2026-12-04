@@ -46,6 +46,23 @@
         </article>
       </section>
 
+      <section class="goal-panel" aria-labelledby="goal-title">
+        <div class="goal-heading">
+          <div>
+            <p class="eyebrow">Personal target</p>
+            <h2 id="goal-title">Service hours goal</h2>
+          </div>
+          <form id="hoursGoalForm" class="goal-form">
+            <label for="hoursGoal">Goal</label>
+            <input id="hoursGoal" type="number" min="1" max="1000" step="1" required />
+            <span>hours</span>
+            <button type="submit">Save goal</button>
+          </form>
+        </div>
+        <progress id="hoursGoalProgress" value="0" max="12">0%</progress>
+        <p id="hoursGoalStatus" class="goal-status" aria-live="polite"></p>
+      </section>
+
       <section class="panel" aria-labelledby="opportunities-title">
         <div class="panel-heading">
           <div>
