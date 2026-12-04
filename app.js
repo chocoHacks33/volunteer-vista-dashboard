@@ -78,6 +78,34 @@ function formatDate(dateValue) {
   }).format(new Date(`${dateValue}T00:00:00Z`));
 }
 
+function summarizeCauses(items) {
+  const causes = new Map();
+  items.forEach((item) => {
+    const current = causes.get(item.cause) ?? {
+      cause: item.cause,
+      opportunityCount: 0,
+      committedHours: 0,
+      completedHours: 0,
+    };
+    current.opportunityCount += 1;
+    current.committedHours += item.hours;
+    current.completedHours += item.completedHours;
+    causes.set(item.cause, current);
+  });
+
+  return [...causes.values()]
+    .map((cause) => ({
+      ...cause,
+      completionPercentage: cause.committedHours
+        ? Math.round((cause.completedHours / cause.committedHours) * 100)
+        : 0,
+    }))
+    .sort(
+      (left, right) =>
+        right.committedHours - left.committedHours || left.cause.localeCompare(right.cause),
+    );
+}
+
 function buildCell(text, className) {
   const cell = document.createElement("td");
   if (className) cell.className = className;
@@ -128,9 +156,45 @@ function renderOpportunities(items) {
     `${items.length} ${items.length === 1 ? "opportunity" : "opportunities"}`;
 }
 
+function renderCauseInsights(items) {
+  const container = document.querySelector("#causeInsights");
+  container.replaceChildren();
+
+  summarizeCauses(items).forEach((insight) => {
+    const card = document.createElement("article");
+    const heading = document.createElement("div");
+    const name = document.createElement("h3");
+    const hours = document.createElement("strong");
+    const track = document.createElement("div");
+    const fill = document.createElement("span");
+    const metadata = document.createElement("p");
+
+    card.className = "impact-card";
+    heading.className = "impact-card-heading";
+    name.textContent = insight.cause;
+    hours.textContent = `${insight.committedHours}h committed`;
+    heading.append(name, hours);
+
+    track.className = "impact-track";
+    track.setAttribute("role", "progressbar");
+    track.setAttribute("aria-label", `${insight.cause} completed hours`);
+    track.setAttribute("aria-valuemin", "0");
+    track.setAttribute("aria-valuemax", String(insight.committedHours));
+    track.setAttribute("aria-valuenow", String(insight.completedHours));
+    fill.style.width = `${insight.completionPercentage}%`;
+    track.append(fill);
+
+    metadata.className = "impact-meta";
+    metadata.textContent = `${insight.completedHours}h complete · ${insight.opportunityCount} ${insight.opportunityCount === 1 ? "opportunity" : "opportunities"}`;
+    card.append(heading, track, metadata);
+    container.append(card);
+  });
+}
+
 function initializeDashboard() {
   renderSummary(opportunities);
   renderOpportunities(opportunities);
+  renderCauseInsights(opportunities);
 }
 
 if (typeof document !== "undefined") {
@@ -138,5 +202,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { opportunities, calculateSummary, formatDate };
+  module.exports = { opportunities, calculateSummary, formatDate, summarizeCauses };
 }
