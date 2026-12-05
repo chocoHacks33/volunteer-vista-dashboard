@@ -78,6 +78,17 @@ function formatDate(dateValue) {
   }).format(new Date(`${dateValue}T00:00:00Z`));
 }
 
+function filterOpportunities(items, query) {
+  const normalizedQuery = query.trim().toLowerCase();
+  if (!normalizedQuery) return items;
+
+  return items.filter((item) =>
+    [item.title, item.organization, item.cause].some((value) =>
+      value.toLowerCase().includes(normalizedQuery),
+    ),
+  );
+}
+
 function buildCell(text, className) {
   const cell = document.createElement("td");
   if (className) cell.className = className;
@@ -126,11 +137,16 @@ function renderOpportunities(items) {
 
   document.querySelector("#opportunityCount").textContent =
     `${items.length} ${items.length === 1 ? "opportunity" : "opportunities"}`;
+  document.querySelector("#emptyState").hidden = items.length !== 0;
 }
 
 function initializeDashboard() {
   renderSummary(opportunities);
   renderOpportunities(opportunities);
+
+  document.querySelector("#opportunitySearch").addEventListener("input", (event) => {
+    renderOpportunities(filterOpportunities(opportunities, event.target.value));
+  });
 }
 
 if (typeof document !== "undefined") {
@@ -138,5 +154,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { opportunities, calculateSummary, formatDate };
+  module.exports = { opportunities, calculateSummary, filterOpportunities, formatDate };
 }
