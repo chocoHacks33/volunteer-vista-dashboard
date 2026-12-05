@@ -55,6 +55,16 @@
           <p id="opportunityCount" class="count-note" aria-live="polite"></p>
         </div>
 
+        <div class="table-controls" role="search">
+          <label for="opportunitySearch">Search opportunities</label>
+          <input
+            id="opportunitySearch"
+            type="search"
+            placeholder="Title, organization, or cause"
+            autocomplete="off"
+          />
+        </div>
+
         <div class="table-shell">
           <table>
             <thead>
@@ -69,6 +79,9 @@
             <tbody id="opportunityRows"></tbody>
           </table>
         </div>
+        <p id="emptyState" class="empty-state" hidden>
+          No opportunities match that search. Try a different title, organization, or cause.
+        </p>
         <noscript>
           <p class="noscript-note">Enable JavaScript to view the volunteer schedule.</p>
         </noscript>

@@ -182,6 +182,41 @@ h2 {
   font-size: 0.88rem;
 }
 
+.table-controls {
+  display: grid;
+  gap: 0.4rem;
+  width: min(100%, 28rem);
+  padding: 0 1.5rem 1.25rem;
+}
+
+.table-controls label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.table-controls input {
+  width: 100%;
+  padding: 0.72rem 0.85rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  font: inherit;
+}
+
+.table-controls input:focus-visible {
+  outline: 3px solid rgb(25 92 67 / 24%);
+  border-color: var(--forest);
+}
+
+.empty-state {
+  margin: 0;
+  padding: 1.25rem 1.5rem 1.5rem;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+
 .table-shell {
   overflow-x: auto;
 }
