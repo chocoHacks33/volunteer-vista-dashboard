@@ -78,9 +78,10 @@ function formatDate(dateValue) {
   }).format(new Date(`${dateValue}T00:00:00Z`));
 }
 
-function buildCell(text, className) {
+function buildCell(text, className, label) {
   const cell = document.createElement("td");
   if (className) cell.className = className;
+  cell.dataset.label = label;
   cell.textContent = text;
   return cell;
 }
@@ -108,17 +109,23 @@ function renderOpportunities(items) {
     title.textContent = item.title;
     organization.className = "organization";
     organization.textContent = item.organization;
+    opportunityCell.dataset.label = "Opportunity";
     opportunityCell.append(title, organization);
 
     status.className = `status status--${item.status.toLowerCase()}`;
     status.textContent = item.status;
+    statusCell.dataset.label = "Status";
     statusCell.append(status);
 
     row.append(
       opportunityCell,
-      buildCell(item.cause),
-      buildCell(formatDate(item.date)),
-      buildCell(`${item.hours} ${item.hours === 1 ? "hour" : "hours"}`),
+      buildCell(item.cause, undefined, "Cause"),
+      buildCell(formatDate(item.date), undefined, "Date"),
+      buildCell(
+        `${item.hours} ${item.hours === 1 ? "hour" : "hours"}`,
+        undefined,
+        "Commitment",
+      ),
       statusCell,
     );
     rows.append(row);

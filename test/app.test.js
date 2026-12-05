@@ -34,5 +34,15 @@ test("page exposes the dashboard regions and script hooks", () => {
 test("stylesheet includes responsive and reduced-motion support", () => {
   const css = fs.readFileSync(path.join(__dirname, "..", "styles.css"), "utf8");
   assert.match(css, /@media \(max-width: 720px\)/);
+  assert.match(css, /@media \(max-width: 640px\)/);
+  assert.match(css, /content: attr\(data-label\)/);
   assert.match(css, /prefers-reduced-motion: reduce/);
+});
+
+test("rendering assigns mobile labels to every schedule column", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  for (const label of ["Opportunity", "Cause", "Date", "Commitment", "Status"]) {
+    assert.match(source, new RegExp(`["']${label}["']`));
+  }
+  assert.match(source, /cell\.dataset\.label = label/);
 });
