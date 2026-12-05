@@ -28,11 +28,15 @@ test("page exposes the dashboard regions and script hooks", () => {
   assert.match(html, /<main id="main-content"/);
   assert.match(html, /aria-label="Volunteer summary"/);
   assert.match(html, /id="opportunityRows"/);
+  assert.match(html, /id="printPlan"/);
   assert.match(html, /<script src="app\.js" defer><\/script>/);
 });
 
 test("stylesheet includes responsive and reduced-motion support", () => {
   const css = fs.readFileSync(path.join(__dirname, "..", "styles.css"), "utf8");
   assert.match(css, /@media \(max-width: 720px\)/);
+  assert.match(css, /@media print/);
+  assert.match(css, /@page/);
+  assert.match(css, /break-inside: avoid/);
   assert.match(css, /prefers-reduced-motion: reduce/);
 });

@@ -131,6 +131,7 @@ function renderOpportunities(items) {
 function initializeDashboard() {
   renderSummary(opportunities);
   renderOpportunities(opportunities);
+  document.querySelector("#printPlan").addEventListener("click", () => window.print());
 }
 
 if (typeof document !== "undefined") {

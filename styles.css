@@ -182,6 +182,29 @@ h2 {
   font-size: 0.88rem;
 }
 
+.panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.print-button {
+  padding: 0.65rem 0.85rem;
+  color: white;
+  background: var(--forest);
+  border: 1px solid var(--forest);
+  border-radius: 0.65rem;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.print-button:focus-visible {
+  outline: 3px solid rgb(25 92 67 / 24%);
+  outline-offset: 2px;
+}
+
 .table-shell {
   overflow-x: auto;
 }
@@ -280,6 +303,80 @@ footer p {
   .panel-heading {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .panel-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@page {
+  margin: 12mm;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    font-size: 10pt;
+  }
+
+  body {
+    min-width: 0;
+    background: white;
+  }
+
+  .skip-link,
+  .print-button,
+  footer {
+    display: none;
+  }
+
+  .hero,
+  main {
+    width: 100%;
+  }
+
+  .hero {
+    padding: 0 0 1rem;
+  }
+
+  h1 {
+    font-size: 28pt;
+  }
+
+  .hero-copy {
+    line-height: 1.4;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .summary-card,
+  .panel {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .summary-card--accent {
+    color: var(--ink);
+    background: white;
+    border-color: var(--line);
+  }
+
+  .summary-card--accent span,
+  .summary-card--accent small {
+    color: var(--muted);
+  }
+
+  th,
+  td {
+    padding: 0.65rem 0.8rem;
+  }
+
+  tr {
+    break-inside: avoid;
   }
 }
 
