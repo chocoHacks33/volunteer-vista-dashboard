@@ -3,7 +3,12 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { opportunities, calculateSummary, formatDate } = require("../app.js");
+const {
+  opportunities,
+  calculateSummary,
+  formatDate,
+  sortOpportunities,
+} = require("../app.js");
 
 test("starter data contains distinct reviewable volunteer commitments", () => {
   assert.ok(opportunities.length >= 6);
@@ -23,11 +28,30 @@ test("date formatting is stable across host time zones", () => {
   assert.equal(formatDate("2026-12-06"), "6 Dec 2026");
 });
 
+test("sorting supports date, commitment length, and title without mutating data", () => {
+  const originalOrder = opportunities.map((item) => item.id);
+
+  assert.deepEqual(
+    sortOpportunities(opportunities, "date-asc").map((item) => item.id),
+    ["book-drive", "community-kitchen", "food-hub", "park-care", "reading-buddies", "senior-tech"],
+  );
+  assert.deepEqual(
+    sortOpportunities(opportunities, "hours-desc").slice(0, 2).map((item) => item.id),
+    ["community-kitchen", "food-hub"],
+  );
+  assert.deepEqual(
+    sortOpportunities(opportunities, "title-asc").slice(0, 2).map((item) => item.id),
+    ["book-drive", "community-kitchen"],
+  );
+  assert.deepEqual(opportunities.map((item) => item.id), originalOrder);
+});
+
 test("page exposes the dashboard regions and script hooks", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /<main id="main-content"/);
   assert.match(html, /aria-label="Volunteer summary"/);
   assert.match(html, /id="opportunityRows"/);
+  assert.match(html, /id="opportunitySort"/);
   assert.match(html, /<script src="app\.js" defer><\/script>/);
 });
 

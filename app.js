@@ -78,6 +78,20 @@ function formatDate(dateValue) {
   }).format(new Date(`${dateValue}T00:00:00Z`));
 }
 
+function sortOpportunities(items, sortBy) {
+  const sortedItems = [...items];
+
+  if (sortBy === "hours-desc") {
+    return sortedItems.sort((a, b) => b.hours - a.hours || a.title.localeCompare(b.title));
+  }
+
+  if (sortBy === "title-asc") {
+    return sortedItems.sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  return sortedItems.sort((a, b) => a.date.localeCompare(b.date));
+}
+
 function buildCell(text, className) {
   const cell = document.createElement("td");
   if (className) cell.className = className;
@@ -130,7 +144,13 @@ function renderOpportunities(items) {
 
 function initializeDashboard() {
   renderSummary(opportunities);
-  renderOpportunities(opportunities);
+  const sortSelect = document.querySelector("#opportunitySort");
+  const renderSortedOpportunities = () => {
+    renderOpportunities(sortOpportunities(opportunities, sortSelect.value));
+  };
+
+  renderSortedOpportunities();
+  sortSelect.addEventListener("change", renderSortedOpportunities);
 }
 
 if (typeof document !== "undefined") {
@@ -138,5 +158,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { opportunities, calculateSummary, formatDate };
+  module.exports = { opportunities, calculateSummary, formatDate, sortOpportunities };
 }
