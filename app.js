@@ -78,6 +78,11 @@ function formatDate(dateValue) {
   }).format(new Date(`${dateValue}T00:00:00Z`));
 }
 
+function calculateProgress(item) {
+  if (item.hours <= 0) return 0;
+  return Math.max(0, Math.min(100, Math.round((item.completedHours / item.hours) * 100)));
+}
+
 function buildCell(text, className) {
   const cell = document.createElement("td");
   if (className) cell.className = className;
@@ -103,6 +108,11 @@ function renderOpportunities(items) {
     const organization = document.createElement("span");
     const statusCell = document.createElement("td");
     const status = document.createElement("span");
+    const progressCell = document.createElement("td");
+    const progress = document.createElement("div");
+    const progressFill = document.createElement("span");
+    const progressText = document.createElement("small");
+    const progressValue = calculateProgress(item);
 
     title.className = "opportunity-title";
     title.textContent = item.title;
@@ -114,11 +124,25 @@ function renderOpportunities(items) {
     status.textContent = item.status;
     statusCell.append(status);
 
+    progress.className = "service-progress";
+    progress.setAttribute("role", "progressbar");
+    progress.setAttribute("aria-label", `${item.title} service progress`);
+    progress.setAttribute("aria-valuemin", "0");
+    progress.setAttribute("aria-valuemax", "100");
+    progress.setAttribute("aria-valuenow", String(progressValue));
+    progressFill.className = "service-progress__fill";
+    progressFill.style.width = `${progressValue}%`;
+    progress.append(progressFill);
+    progressText.textContent = `${item.completedHours} of ${item.hours} hours`;
+    progressCell.className = "progress-cell";
+    progressCell.append(progress, progressText);
+
     row.append(
       opportunityCell,
       buildCell(item.cause),
       buildCell(formatDate(item.date)),
       buildCell(`${item.hours} ${item.hours === 1 ? "hour" : "hours"}`),
+      progressCell,
       statusCell,
     );
     rows.append(row);
@@ -138,5 +162,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { opportunities, calculateSummary, formatDate };
+  module.exports = { opportunities, calculateProgress, calculateSummary, formatDate };
 }
