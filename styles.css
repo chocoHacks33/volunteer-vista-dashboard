@@ -283,6 +283,62 @@ footer p {
   }
 }
 
+@media (max-width: 640px) {
+  .table-shell {
+    padding: 0 1rem 1rem;
+    overflow: visible;
+  }
+
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+    width: 100%;
+  }
+
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  tr {
+    padding: 0.35rem 0.9rem;
+    background: #f8faf8;
+    border: 1px solid var(--line);
+    border-radius: 0.8rem;
+  }
+
+  td {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 36%) 1fr;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  td:first-child {
+    border-top: 0;
+  }
+
+  td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
