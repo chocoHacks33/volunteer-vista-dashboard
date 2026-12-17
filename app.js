@@ -128,7 +128,19 @@ function renderOpportunities(items) {
     `${items.length} ${items.length === 1 ? "opportunity" : "opportunities"}`;
 }
 
+function pendingHours(items) {
+  const hours = { Confirmed: 0, Planned: 0 };
+  for (const item of items) {
+    if (!Object.hasOwn(hours, item.status)) continue;
+    hours[item.status] += Math.max(0, item.hours - (item.completedHours ?? 0));
+  }
+  return hours;
+}
+
 function initializeDashboard() {
+  const hours = pendingHours(opportunities);
+  document.querySelector("#pendingHours").textContent =
+    "Outstanding hours: " + hours.Confirmed + " confirmed, " + hours.Planned + " planned";
   renderSummary(opportunities);
   renderOpportunities(opportunities);
 }
@@ -138,5 +150,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { opportunities, calculateSummary, formatDate };
+  module.exports = { opportunities, calculateSummary, formatDate, pendingHours };
 }
