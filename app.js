@@ -92,7 +92,19 @@ function renderSummary(items) {
   document.querySelector("#partnerCount").textContent = summary.partnerCount;
 }
 
+function sharedDays(items) {
+  const seen = new Set();
+  const shared = new Set();
+  for (const { date, status } of items) {
+    if (!date || status === "Completed") continue;
+    if (seen.has(date)) shared.add(date);
+    seen.add(date);
+  }
+  return shared;
+}
+
 function renderOpportunities(items) {
+  const shared = sharedDays(items);
   const rows = document.querySelector("#opportunityRows");
   rows.replaceChildren();
 
@@ -113,6 +125,12 @@ function renderOpportunities(items) {
     status.className = `status status--${item.status.toLowerCase()}`;
     status.textContent = item.status;
     statusCell.append(status);
+    if (item.status !== "Completed" && shared.has(item.date)) {
+      const note = document.createElement("small");
+      note.className = "organization";
+      note.textContent = "Multiple shifts on this date — check times";
+      statusCell.append(note);
+    }
 
     row.append(
       opportunityCell,
@@ -138,5 +156,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { opportunities, calculateSummary, formatDate };
+  module.exports = { opportunities, calculateSummary, formatDate, sharedDays };
 }
