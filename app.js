@@ -61,10 +61,13 @@ const opportunities = [
   },
 ];
 
-function calculateSummary(items) {
+function calculateSummary(items, now = new Date()) {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  const today = [now.getFullYear(), month, day].join("-");
   return {
     completedHours: items.reduce((total, item) => total + item.completedHours, 0),
-    upcomingCount: items.filter((item) => item.status !== "Completed").length,
+    upcomingCount: items.filter((item) => item.status !== "Completed" && item.date >= today).length,
     partnerCount: new Set(items.map((item) => item.organization)).size,
   };
 }

@@ -12,7 +12,7 @@ test("starter data contains distinct reviewable volunteer commitments", () => {
 });
 
 test("summary reports completed hours, upcoming work, and partners", () => {
-  assert.deepEqual(calculateSummary(opportunities), {
+  assert.deepEqual(calculateSummary(opportunities, new Date(2026, 11, 1)), {
     completedHours: 6,
     upcomingCount: 4,
     partnerCount: 4,
