@@ -70,12 +70,16 @@ function calculateSummary(items) {
 }
 
 function formatDate(dateValue) {
+  const date = new Date(dateValue + "T00:00:00Z");
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== dateValue) {
+    return "Date unavailable";
+  }
   return new Intl.DateTimeFormat("en-SG", {
     day: "numeric",
     month: "short",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(`${dateValue}T00:00:00Z`));
+  }).format(date);
 }
 
 function buildCell(text, className) {
