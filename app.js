@@ -65,7 +65,13 @@ function calculateSummary(items) {
   return {
     completedHours: items.reduce((total, item) => total + item.completedHours, 0),
     upcomingCount: items.filter((item) => item.status !== "Completed").length,
-    partnerCount: new Set(items.map((item) => item.organization)).size,
+    partnerCount: new Set(
+      items
+        .map(({ organization }) => typeof organization === "string"
+          ? organization.trim().replace(/\s+/g, " ").toLowerCase()
+          : "")
+        .filter(Boolean),
+    ).size,
   };
 }
 
