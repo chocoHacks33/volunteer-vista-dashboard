@@ -85,8 +85,19 @@ function buildCell(text, className) {
   return cell;
 }
 
+function medianShift(items) {
+  const hours = items.map((item) => item.hours)
+    .filter((value) => Number.isFinite(value) && value > 0)
+    .sort((a, b) => a - b);
+  if (!hours.length) return "No shift durations";
+  const middle = Math.floor(hours.length / 2);
+  const median = hours.length % 2 ? hours[middle] : (hours[middle - 1] + hours[middle]) / 2;
+  return "Median shift · " + median + " h";
+}
+
 function renderSummary(items) {
   const summary = calculateSummary(items);
+  document.querySelector("#shift-length").textContent = medianShift(items);
   document.querySelector("#completedHours").textContent = summary.completedHours;
   document.querySelector("#upcomingCount").textContent = summary.upcomingCount;
   document.querySelector("#partnerCount").textContent = summary.partnerCount;
@@ -138,5 +149,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { opportunities, calculateSummary, formatDate };
+  module.exports = { medianShift, opportunities, calculateSummary, formatDate };
 }
