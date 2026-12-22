@@ -85,8 +85,19 @@ function buildCell(text, className) {
   return cell;
 }
 
+function weekendShifts(items) {
+  const count = items.filter(({ date, status }) => {
+    if (status !== "Confirmed" && status !== "Planned") return false;
+    const day = new Date(date + "T00:00:00Z");
+    if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== date) return false;
+    return [0, 6].includes(day.getUTCDay());
+  }).length;
+  return count + (count === 1 ? " open weekend shift" : " open weekend shifts");
+}
+
 function renderSummary(items) {
   const summary = calculateSummary(items);
+  document.querySelector("#weekend-shifts").textContent = weekendShifts(items);
   document.querySelector("#completedHours").textContent = summary.completedHours;
   document.querySelector("#upcomingCount").textContent = summary.upcomingCount;
   document.querySelector("#partnerCount").textContent = summary.partnerCount;
@@ -138,5 +149,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { opportunities, calculateSummary, formatDate };
+  module.exports = { weekendShifts, opportunities, calculateSummary, formatDate };
 }
