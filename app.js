@@ -85,8 +85,20 @@ function buildCell(text, className) {
   return cell;
 }
 
+function planRange(items) {
+  const dates = items.map(({ date }) => new Date(date + "T00:00:00Z"))
+    .filter((date) => Number.isFinite(date.getTime()))
+    .sort((a, b) => a - b);
+  if (!dates.length) return "No dates scheduled";
+  const format = new Intl.DateTimeFormat("en-GB", {
+    month: "short", year: "numeric", timeZone: "UTC",
+  });
+  return [...new Set([format.format(dates[0]), format.format(dates.at(-1))])].join(" – ");
+}
+
 function renderSummary(items) {
   const summary = calculateSummary(items);
+  document.querySelector("#plan-range").textContent = planRange(items);
   document.querySelector("#completedHours").textContent = summary.completedHours;
   document.querySelector("#upcomingCount").textContent = summary.upcomingCount;
   document.querySelector("#partnerCount").textContent = summary.partnerCount;
@@ -138,5 +150,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { opportunities, calculateSummary, formatDate };
+  module.exports = { planRange, opportunities, calculateSummary, formatDate };
 }
