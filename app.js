@@ -85,8 +85,21 @@ function buildCell(text, className) {
   return cell;
 }
 
+function repeatPartners(items) {
+  const seen = new Set();
+  const returning = new Set();
+  for (const item of items) {
+    const key = item.organization?.trim().toLowerCase();
+    if (!key) continue;
+    if (seen.has(key)) returning.add(key);
+    seen.add(key);
+  }
+  return returning.size + " with multiple opportunities";
+}
+
 function renderSummary(items) {
   const summary = calculateSummary(items);
+  document.querySelector("#repeat-partners").textContent = repeatPartners(items);
   document.querySelector("#completedHours").textContent = summary.completedHours;
   document.querySelector("#upcomingCount").textContent = summary.upcomingCount;
   document.querySelector("#partnerCount").textContent = summary.partnerCount;
@@ -138,5 +151,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { opportunities, calculateSummary, formatDate };
+  module.exports = { repeatPartners, opportunities, calculateSummary, formatDate };
 }
