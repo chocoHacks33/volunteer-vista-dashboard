@@ -85,8 +85,21 @@ function buildCell(text, className) {
   return cell;
 }
 
+function serviceDays(items) {
+  const dates = new Set();
+  for (const item of items) {
+    if (!Number.isFinite(item.completedHours) || item.completedHours <= 0) continue;
+    const day = new Date(item.date + "T00:00:00Z");
+    if (Number.isFinite(day.getTime()) && day.toISOString().startsWith(item.date + "T")) {
+      dates.add(item.date);
+    }
+  }
+  return dates.size + (dates.size === 1 ? " service day" : " service days");
+}
+
 function renderSummary(items) {
   const summary = calculateSummary(items);
+  document.querySelector("#service-days").textContent = serviceDays(items);
   document.querySelector("#completedHours").textContent = summary.completedHours;
   document.querySelector("#upcomingCount").textContent = summary.upcomingCount;
   document.querySelector("#partnerCount").textContent = summary.partnerCount;
@@ -138,5 +151,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { opportunities, calculateSummary, formatDate };
+  module.exports = { serviceDays, opportunities, calculateSummary, formatDate };
 }
